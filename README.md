@@ -144,3 +144,23 @@ Esta etapa cierra el recorrido de TECH ARENA con una presentación más visual d
 5. Completa una misión, habla con los tres NPC y recoge los objetos para verificar que el progreso visual se actualiza.
 
 La tarjeta PDF es un resumen de logros, no un certificado académico oficial. Los datos siguen las reglas de guardado local de este proyecto.
+
+
+## Integración del minijuego de plataformas — Hardware Lab
+
+- Después de completar las tres misiones de Hardware Lab, se habilita el desafío **Circuito perdido**.
+- El minijuego se carga desde `platformer/index.html` y conserva sus archivos independientes (`styles.css` y `game.js`).
+- Al llegar al portal, el minijuego notifica a la aplicación principal; el progreso se guarda en `completedPlatformers` dentro del perfil local.
+- Cyber Defense permanece bloqueado hasta completar las tres preguntas y superar el minijuego de Hardware Lab.
+- Los perfiles anteriores siguen siendo compatibles: la nueva propiedad se inicializa vacía y no borra sus misiones, secretos ni insignias.
+- Para probar desde VS Code, abre el `index.html` principal con Live Server. No abras directamente el HTML dentro de `platformer/` para probar el desbloqueo, porque debe ejecutarse dentro de TECH ARENA.
+
+
+## Desafío Digital Creator
+El tercer mundo incorpora el minijuego `platformer-creator/`. Completa sus tres misiones y luego empuja la caja hasta la placa de presión para desactivar los pinchos y llegar a la salida. Controles: A/D o flechas para moverse; W, flecha arriba o espacio para saltar; R para reiniciar. Al completar el reto, el juego principal registra el avance y habilita AI Arena.
+
+## Desafío final AI Arena
+
+El cuarto mundo incorpora `platformer-ai/`, un minijuego de plataformas de precisión con dificultad superior a Digital Creator. Tras completar las tres misiones de AI Arena, el participante debe recuperar tres núcleos de datos, cruzar plataformas normales y móviles, evitar pinchos y un dron centinela, y calcular la ventana segura de una barrera láser. Incluye un checkpoint intermedio y conserva los núcleos recogidos al reaparecer. Al reunir los tres núcleos y alcanzar el portal, el proyecto registra `ai` en `completedPlatformers` y marca TECH ARENA como completado.
+
+Controles: A/D o flechas para moverse; W, flecha arriba o espacio para saltar; R para reiniciar el intento. Para probar el desbloqueo y el registro de finalización, abre el `index.html` principal con Live Server y completa primero los mundos anteriores.

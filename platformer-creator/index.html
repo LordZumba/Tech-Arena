@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TECH ARENA | Digital Creator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="game-shell">
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">TECH ARENA · WORLD 03</span>
+      <h1>DIGITAL CREATOR <span>/ CIRCUITO DE PRESIÓN</span></h1>
+    </div>
+    <div class="stats">
+      <span>PLACA <b id="plate-status">INACTIVA</b></span>
+      <span>INTENTOS <b id="attempts">1</b></span>
+    </div>
+  </header>
+  <section class="briefing">
+    <div><strong>OBJETIVO DEL SISTEMA</strong><p>Empuja la caja hasta la placa morada. Cuando el peso la mantenga presionada, los pinchos se apagarán y podrás llegar a la salida.</p></div>
+    <span class="logic-chip">CAJA → PLACA → PUERTA</span>
+  </section>
+  <section class="stage-wrap">
+    <canvas id="game" width="960" height="540" aria-label="Reto de lógica con caja y placa de presión"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <span class="eyebrow">PRIMER DESAFÍO · DIGITAL CREATOR</span>
+        <h2 id="overlay-title">EL CIRCUITO BLOQUEADO</h2>
+        <p id="overlay-text">La puerta no puede abrirse mientras los pinchos estén activos. No puedes mantener la placa y cruzar al mismo tiempo: necesitas encontrar otra forma de mantenerla presionada.</p>
+        <button id="start">COMENZAR RETO</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p><kbd>A</kbd><kbd>D</kbd> o <kbd>←</kbd><kbd>→</kbd> mover <kbd>ESPACIO</kbd> / <kbd>W</kbd> saltar <kbd>R</kbd> reiniciar</p>
+    <button class="restart" id="restart">REINICIAR NIVEL ↻</button>
+  </footer>
+  <div class="hint" id="hint">Pista: la caja también puede activar mecanismos.</div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

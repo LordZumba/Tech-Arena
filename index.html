@@ -373,6 +373,35 @@
                 <p id="world-description"></p>
             </div>
             <div class="level-list" id="level-list"></div>
+            <div class="world-platformer-gate" id="world-platformer-gate" hidden>
+                <div>
+                    <span class="section-kicker">PRUEBA DE HABILIDAD</span>
+                    <h2 id="world-platformer-title">¡PREGUNTAS COMPLETADAS!</h2>
+                    <p id="world-platformer-description">Supera Circuito perdido para desbloquear el siguiente mundo.</p>
+                </div>
+                <button type="button" class="button button-primary" id="world-platformer-button">INICIAR DESAFÍO →</button>
+            </div>
+        </section>
+
+        <!-- DESAFÍO DE PLATAFORMAS: HARDWARE LAB -->
+        <section id="platformer-screen" class="screen platformer-screen">
+            <button type="button" class="back-button" id="platformer-back-button">← VOLVER AL MUNDO</button>
+            <div class="mission-header">
+                <span class="section-kicker">HARDWARE LAB / DESAFÍO FINAL</span>
+                <h1>CIRCUITO PERDIDO<span class="title-period">.</span></h1>
+                <p>Has completado las misiones. Ahora demuestra tu habilidad para desbloquear el siguiente mundo.</p>
+            </div>
+            <div class="platformer-frame-shell">
+                <iframe id="platformer-frame" src="platformer/index.html" title="Minijuego de plataformas Circuito perdido" allow="fullscreen"></iframe>
+            </div>
+            <div class="platformer-success" id="platformer-success" hidden>
+                <div class="platformer-success-icon">★</div>
+                <div>
+                    <strong>¡DESAFÍO SUPERADO!</strong>
+                    <p>Has completado el desafío. El siguiente mundo ya está desbloqueado.</p>
+                </div>
+                <button type="button" class="button button-primary" id="platformer-continue-button">VOLVER AL MAPA →</button>
+            </div>
         </section>
 
         <!-- PANTALLA DE MISIÓN -->

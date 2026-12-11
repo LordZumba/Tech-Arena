@@ -189,6 +189,15 @@ const elements = {
     worldDescription: document.getElementById("world-description"),
     levelList: document.getElementById("level-list"),
     worldBackButton: document.getElementById("world-back-button"),
+    worldPlatformerGate: document.getElementById("world-platformer-gate"),
+    worldPlatformerTitle: document.getElementById("world-platformer-title"),
+    worldPlatformerDescription: document.getElementById("world-platformer-description"),
+    worldPlatformerButton: document.getElementById("world-platformer-button"),
+    platformerScreen: document.getElementById("platformer-screen"),
+    platformerBackButton: document.getElementById("platformer-back-button"),
+    platformerFrame: document.getElementById("platformer-frame"),
+    platformerSuccess: document.getElementById("platformer-success"),
+    platformerContinueButton: document.getElementById("platformer-continue-button"),
     missionKicker: document.getElementById("mission-kicker"),
     missionTitle: document.getElementById("mission-title"),
     missionTagline: document.getElementById("mission-tagline"),
@@ -278,8 +287,17 @@ const elements = {
 
 // 4. PERFIL Y ESTADO DEL JUGADOR
 
+// Por ahora el primer minijuego integrado corresponde a Hardware Lab.
+const PLATFORMER_WORLD_IDS = ["hardware", "cyber", "creator", "ai"];
+const PLATFORMER_CONFIG = {
+ hardware:{path:"platformer/index.html",title:"Circuito perdido",label:"HARDWARE LAB / DESAFÍO FINAL",description:"Supera Circuito perdido para desbloquear Cyber Defense.",successTitle:"¡CIRCUITO SUPERADO!",successText:"Hardware Lab está completo. Cyber Defense ya está desbloqueado.",nextWorld:"cyber"},
+ cyber:{path:"platformer-cyber/index.html",title:"Zona de seguridad",label:"CYBER DEFENSE / DESAFÍO FINAL",description:"Evita los sistemas de seguridad y alcanza el núcleo para desbloquear Digital Creator.",successTitle:"¡ZONA ASEGURADA!",successText:"Cyber Defense está completo. Digital Creator ya está desbloqueado.",nextWorld:"creator"},
+ creator:{path:"platformer-creator/index.html",title:"Circuito de presión",label:"DIGITAL CREATOR / DESAFÍO FINAL",description:"Usa la caja para mantener activa la placa, desactiva los pinchos y alcanza la salida para desbloquear AI Arena.",successTitle:"¡CIRCUITO RESUELTO!",successText:"Digital Creator está completo. AI Arena ya está desbloqueado.",nextWorld:"ai"},
+ ai:{path:"platformer-ai/index.html",title:"Protocolo neuronal",label:"AI ARENA / DESAFÍO FINAL",description:"Recupera los tres núcleos de datos, esquiva las defensas y alcanza el portal para completar TECH ARENA.",successTitle:"¡AI ARENA COMPLETADA!",successText:"Has superado los cuatro mundos y el desafío final. ¡TECH ARENA completado!",nextWorld:null}
+};
+
 let profile = null; // { id, nombre, escuela, grado }
-let player = { xp: 0, completedMissions: [], log: {} };
+let player = { xp: 0, completedMissions: [], completedPlatformers: [], log: {} };
 
 let selectedAnswer = null;
 let attemptsRemaining = CONFIG.maxAttempts;
@@ -322,6 +340,9 @@ function loadPlayer(id) {
             // valores antiguos o manipulados y mantener el máximo de 1200 XP.
             xp: Math.min(completedMissions.length * CONFIG.xpPerMission, CONFIG.maxXP),
             completedMissions,
+            completedPlatformers: Array.isArray(saved.completedPlatformers)
+                ? [...new Set(saved.completedPlatformers)].filter(id => PLATFORMER_WORLD_IDS.includes(id))
+                : [],
             log: saved.log && typeof saved.log === "object" ? saved.log : {}
         };
         // Guarda la versión normalizada para que el progreso antiguo no vuelva
@@ -348,6 +369,7 @@ function saveProgress() {
                 profile,
                 xp: player.xp,
                 completedMissions: player.completedMissions,
+                completedPlatformers: player.completedPlatformers || [],
                 log: player.log
             })
         );
@@ -473,15 +495,47 @@ function isWorldUnlocked(targetWorld) {
 
     // Para abrir un mundo, deben completarse todas las misiones del anterior.
     const previousWorld = WORLDS[worldIndex - 1];
-    return previousWorld.missions.every(item =>
+    const questionsCompleted = previousWorld.missions.every(item =>
         player.completedMissions.includes(item.id)
     );
+    const platformerCompleted = !PLATFORMER_WORLD_IDS.includes(previousWorld.id) ||
+        (player.completedPlatformers || []).includes(previousWorld.id);
+    return questionsCompleted && platformerCompleted;
 }
 
 function isWorldCompleted(targetWorld) {
-    return targetWorld.missions.every(item =>
+    const questionsCompleted = targetWorld.missions.every(item =>
         player.completedMissions.includes(item.id)
     );
+    const platformerCompleted = !PLATFORMER_WORLD_IDS.includes(targetWorld.id) ||
+        (player.completedPlatformers || []).includes(targetWorld.id);
+    return questionsCompleted && platformerCompleted;
+}
+
+function areWorldQuestionsCompleted(targetWorld) {
+    return targetWorld.missions.every(item => player.completedMissions.includes(item.id));
+}
+
+function isPlatformerCompleted(worldId) {
+    return (player.completedPlatformers || []).includes(worldId);
+}
+
+function openPlatformer(worldId = "hardware") {
+    const config = PLATFORMER_CONFIG[worldId];
+    if (!profile || !config) return;
+    const world = WORLDS.find(item => item.id === worldId);
+    if (!world || !areWorldQuestionsCompleted(world)) return;
+    activePlatformerWorldId = worldId;
+    elements.platformerFrame.src = config.path;
+    elements.platformerFrame.title = `Minijuego de plataformas ${config.title}`;
+    elements.platformerBackButton.textContent = `← VOLVER A ${world.name}`;
+    elements.platformerSuccess.hidden = !isPlatformerCompleted(worldId);
+    elements.platformerSuccess.querySelector("strong").textContent = config.successTitle;
+    elements.platformerSuccess.querySelector("p").textContent = config.successText;
+    elements.platformerScreen.querySelector(".section-kicker").textContent = config.label;
+    elements.platformerScreen.querySelector("h1").textContent = config.title.toUpperCase() + ".";
+    elements.platformerScreen.querySelector(".mission-header p").textContent = config.description;
+    showScreen(elements.platformerScreen);
 }
 
 function updateWorldCards() {
@@ -500,11 +554,15 @@ function updateWorldCards() {
         status.classList.toggle("available-status", unlocked && !completed);
         status.classList.toggle("locked-status", !unlocked);
         status.classList.toggle("completed-status", completed);
+        const waitingForPlatformer = unlocked && PLATFORMER_WORLD_IDS.includes(world.id) &&
+            areWorldQuestionsCompleted(world) && !isPlatformerCompleted(world.id);
         status.textContent = completed
             ? "✔ COMPLETADO"
-            : unlocked
-                ? "● DISPONIBLE"
-                : "🔒 BLOQUEADO";
+            : waitingForPlatformer
+                ? "★ DESAFÍO PENDIENTE"
+                : unlocked
+                    ? "● DISPONIBLE"
+                    : "🔒 BLOQUEADO";
 
         button.disabled = !unlocked;
         button.textContent = !unlocked ? "🔒" : completed ? "✓" : "↗";
@@ -585,7 +643,6 @@ function updateMapRoutes() {
     const [hardware, cyber, creator, ai] = geometry.nodes;
     const middleX = (hardware.x + cyber.x) / 2;
     const middleY = (hardware.y + ai.y) / 2;
-    const outerX = Math.min(92, cyber.x + 12);
     const lowerY = Math.min(94, creator.y + 13);
     const npcPositions = {
         guide: { x: middleX, y: middleY },
@@ -607,9 +664,8 @@ function updateMapRoutes() {
         // El escudo se coloca sobre el tramo vertical real que sube hacia Cyber Defense.
         shield: { x: middleX, y: (middleY + cyber.y) / 2 },
         code: { x: middleX, y: (middleY + lowerY) / 2 },
-        // El cristal queda en el camino vertical del lado derecho, entre el cruce central y Creator.
-        // Este tramo pertenece al camino principal, así que se puede alcanzar caminando por la ruta.
-        crystal: { x: outerX, y: (middleY + creator.y) / 2 },
+        // El cristal queda en el tramo vertical que conecta Creator con el sendero inferior.
+        crystal: { x: middleX, y: (creator.y + lowerY) / 2 },
         key: { x: (hardware.x + middleX) / 2, y: middleY }
     };
     elements.mapCollectibles?.forEach(item => {
@@ -996,7 +1052,7 @@ function renderMapSelection() {
     elements.mapEnterButton.disabled = !unlocked;
     elements.mapEnterButton.textContent = !unlocked ? "MUNDO BLOQUEADO 🔒" : completed ? "REVISAR MUNDO ↗" : "ENTRAR AL MUNDO ↗";
     elements.mapNotice.textContent = !unlocked
-        ? `Completa las 3 misiones de ${WORLDS[selectedMapWorldIndex - 1].name} para desbloquear este sector.`
+        ? `Completa las misiones${PLATFORMER_WORLD_IDS.includes(WORLDS[selectedMapWorldIndex - 1].id) ? " y supera su desafío de plataformas" : ""} de ${WORLDS[selectedMapWorldIndex - 1].name} para desbloquear este sector.`
         : completed
             ? "Sector completado. Puedes volver a jugar sus misiones."
             : "Sector listo. Pulsa ENTER o el botón para acceder.";
@@ -1104,6 +1160,18 @@ function openWorld(worldId) {
     });
 
     elements.levelList.replaceChildren(...rows);
+
+    const showPlatformerGate = PLATFORMER_WORLD_IDS.includes(world.id) && areWorldQuestionsCompleted(world);
+    elements.worldPlatformerGate.hidden = !showPlatformerGate;
+    if (showPlatformerGate) {
+        const platformDone = isPlatformerCompleted(world.id);
+        elements.worldPlatformerTitle.textContent = platformDone ? "¡DESAFÍO SUPERADO!" : "¡PREGUNTAS COMPLETADAS!";
+        const challenge = PLATFORMER_CONFIG[world.id];
+        elements.worldPlatformerDescription.textContent = platformDone
+            ? `${challenge.title} está superado. Puedes repetirlo cuando quieras.`
+            : challenge.description;
+        elements.worldPlatformerButton.textContent = platformDone ? "REPETIR DESAFÍO ↻" : "INICIAR DESAFÍO →";
+    }
     showScreen(elements.worldScreen);
 }
 
@@ -1327,6 +1395,11 @@ function finishMission() {
     }
 
     elements.resultXP.textContent = `+${earnedXPThisRun} XP`;
+    elements.resultHomeButton.textContent = (currentWorld &&
+        PLATFORMER_WORLD_IDS.includes(currentWorld.id) &&
+        areWorldQuestionsCompleted(currentWorld) && !isPlatformerCompleted(currentWorld.id))
+        ? "INICIAR DESAFÍO →"
+        : "VOLVER AL MUNDO ↗";
 
     showScreen(elements.resultScreen);
 }
@@ -1363,7 +1436,44 @@ elements.backButton.addEventListener("click", () => openWorld(currentWorld.id));
 
 elements.worldBackButton.addEventListener("click", goHome);
 
-elements.resultHomeButton.addEventListener("click", () => openWorld(currentWorld.id));
+elements.resultHomeButton.addEventListener("click", () => {
+    if (currentWorld && PLATFORMER_WORLD_IDS.includes(currentWorld.id) &&
+        areWorldQuestionsCompleted(currentWorld) && !isPlatformerCompleted(currentWorld.id)) {
+        openPlatformer(currentWorld.id);
+        return;
+    }
+    openWorld(currentWorld.id);
+});
+
+elements.worldPlatformerButton.addEventListener("click", () => openPlatformer(currentWorld.id));
+elements.platformerBackButton.addEventListener("click", () => openWorld(currentWorld ? currentWorld.id : "hardware"));
+elements.platformerContinueButton.addEventListener("click", () => {
+    const config = PLATFORMER_CONFIG[activePlatformerWorldId];
+    elements.platformerSuccess.hidden = true;
+    updateDashboard();
+    const nextIndex = config ? WORLDS.findIndex(world => world.id === config.nextWorld) : -1;
+    if (nextIndex >= 0) selectedMapWorldIndex = nextIndex;
+    showScreen(elements.homeScreen);
+    requestAnimationFrame(() => {
+        initializeArcadeMap();
+        elements.arenaMapPanel.scrollIntoView({behavior:"smooth",block:"center"});
+        updateMapWorldStates();
+        elements.mapNodes[selectedMapWorldIndex]?.focus({preventScroll:true});
+    });
+});
+let activePlatformerWorldId = "hardware";
+window.addEventListener("message", event => {
+    const worldId = event.data && event.data.worldId;
+    if (event.origin !== window.location.origin || !event.data ||
+        event.data.type !== "TECH_ARENA_PLATFORMER_COMPLETE" ||
+        !PLATFORMER_WORLD_IDS.includes(worldId) || worldId !== activePlatformerWorldId) return;
+    if (!isPlatformerCompleted(worldId)) {
+        player.completedPlatformers = [...(player.completedPlatformers || []), worldId];
+        saveProgress();
+    }
+    elements.platformerSuccess.hidden = false;
+    updateDashboard();
+});
 
 elements.checkAnswerButton.addEventListener("click", checkAnswer);
 

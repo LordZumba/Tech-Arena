@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TECH ARENA | AI Arena</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="game-shell">
+<header class="topbar"><div><span class="eyebrow">TECH ARENA · WORLD 04</span><h1>AI ARENA <span>/ PROTOCOLO NEURONAL</span></h1></div>
+<div class="stats"><span>NÚCLEOS <b id="cores">0 / 3</b></span><span>INTENTOS <b id="attempts">1</b></span><span>CHECKPOINT <b id="checkpoint">INACTIVO</b></span></div></header>
+<section class="briefing"><div><strong>MISIÓN: RECUPERA LOS 3 NÚCLEOS DE DATOS</strong><p>Salta entre plataformas, esquiva drones y láseres temporizados. Activa el checkpoint y reúne los tres núcleos para abrir la salida.</p></div><span class="logic-chip">OBSERVA · CALCULA · EJECUTA</span></section>
+<section class="stage-wrap"><canvas id="game" width="960" height="540" aria-label="Plataformas de precisión con drones, láseres y núcleos de datos"></canvas>
+<div class="overlay" id="overlay"><div class="panel"><span class="eyebrow">DESAFÍO FINAL · AI ARENA</span><h2 id="overlay-title">PROTOCOLO NEURONAL</h2><p id="overlay-text">La IA ha protegido sus núcleos con plataformas inestables, drones y barreras láser. Recupera los tres datos y alcanza el portal. Los puntos de control guardan tu avance parcial.</p><button id="start">INICIAR SIMULACIÓN</button></div></div></section>
+<footer><p><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> mover <kbd>ESPACIO</kbd>/<kbd>W</kbd>/<kbd>↑</kbd> saltar <kbd>R</kbd> reiniciar</p><button class="restart" id="restart">REINICIAR NIVEL ↻</button></footer>
+<div class="hint" id="hint">Consejo: observa el ritmo del láser antes de cruzar.</div>
+</main><script src="game.js"></script>
+</body></html>
